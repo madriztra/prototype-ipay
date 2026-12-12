@@ -41,6 +41,17 @@ npm run dev                                  # backend + frontend jalan bersamaa
 - Frontend: `http://localhost:3000`
 - Backend: `http://localhost:5000`
 
+## Login
+
+Semua halaman dan API wajib login (JWT, password di-hash dengan bcrypt). Akun demo dibuat oleh `npm run seed`:
+
+| Role  | Email                | Password |
+| ----- | -------------------- | -------- |
+| Admin | admin@prototype.id   | admin123 |
+| Kasir | kasir@prototype.id   | kasir123 |
+
+Isi `JWT_SECRET` di `backend/.env` dengan string acak yang panjang.
+
 ## Pembayaran (iPaymu)
 
 Kasir mendukung dua metode: **Tunai** dan **iPaymu** (QRIS, Virtual Account, e-wallet).
@@ -56,16 +67,20 @@ Isi `IPAYMU_VA` dan `IPAYMU_API_KEY` di `backend/.env` (menu Integrasi di dashbo
 
 | Method | Endpoint               | Keterangan                                  |
 | ------ | ---------------------- | ------------------------------------------- |
+| POST   | `/api/auth/login`      | Login, mengembalikan token JWT              |
+| GET    | `/api/auth/me`         | Data user yang sedang login                 |
 | GET    | `/api/dashboard`       | Ringkasan omzet, menu terlaris, stok menipis |
 | GET    | `/api/ingredients`     | Daftar bahan baku                           |
 | POST   | `/api/ingredients`     | Tambah bahan                                |
 | PUT    | `/api/ingredients/:id` | Update bahan                                |
+| POST   | `/api/ingredients/:id/restock` | Tambah stok + catat riwayat          |
+| GET    | `/api/stock-movements` | Riwayat pergerakan stok                     |
 | DELETE | `/api/ingredients/:id` | Hapus bahan (ditolak jika masih dipakai menu) |
 | GET    | `/api/menus`           | Daftar menu + resep (`?active=true` untuk kasir) |
 | POST   | `/api/menus`           | Tambah menu                                 |
 | PUT    | `/api/menus/:id`       | Update menu                                 |
 | DELETE | `/api/menus/:id`       | Hapus menu                                  |
-| GET    | `/api/orders`          | Riwayat order                               |
+| GET    | `/api/orders`          | Riwayat order (filter status, metode, tanggal, paginasi) |
 | POST   | `/api/orders`          | Checkout (`paymentMethod`: `cash` / `ipaymu`) |
 | GET    | `/api/orders/:id/payment` | Cek & sinkronkan status pembayaran iPaymu |
 | POST   | `/api/payments/ipaymu/notify` | Callback dari iPaymu                  |

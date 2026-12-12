@@ -15,12 +15,13 @@ import {
 } from 'lucide-react';
 import { api, rupiah, number, availablePortions } from '@/lib/api';
 import { PageHeader, Card, Button, Modal, Toast, Loading, ErrorState, EmptyState, inputClass } from '@/components/ui';
+import Receipt, { PrintReceiptButton } from '@/components/Receipt';
 
 const CATEGORIES = ['Semua', 'Coffee', 'Non-Coffee', 'Food'];
 const CATEGORY_STYLE = {
-  Coffee: { icon: Coffee, className: 'bg-amber-50 text-amber-700' },
-  'Non-Coffee': { icon: CupSoda, className: 'bg-brand-50 text-brand-700' },
-  Food: { icon: Croissant, className: 'bg-orange-50 text-orange-700' },
+  Coffee: { icon: Coffee, className: 'bg-brand-50 text-brand-700' },
+  'Non-Coffee': { icon: CupSoda, className: 'bg-stone-100 text-stone-700' },
+  Food: { icon: Croissant, className: 'bg-amber-50 text-amber-800' },
 };
 
 export default function CashierPage() {
@@ -36,6 +37,7 @@ export default function CashierPage() {
   const [payOpen, setPayOpen] = useState(false);
   const [method, setMethod] = useState('cash');
   const [cashReceived, setCashReceived] = useState('');
+  const [paidOrder, setPaidOrder] = useState(null); // order tunai yang baru lunas (untuk struk)
 
 
   async function load() {
@@ -82,16 +84,16 @@ export default function CashierPage() {
     const items = cart.map((c) => ({ menuId: c.menu._id, quantity: c.quantity }));
     setCheckingOut(true);
     try {
-      const { order } = await api('/orders', { method: 'POST', body: { items, paymentMethod: method } });
+      const { order } = await api('/orders', {
+        method: 'POST',
+        body: { items, paymentMethod: method, cashReceived: method === 'cash' ? Number(cashReceived) : undefined },
+      });
 
       if (method === 'cash') {
-        const change = Number(cashReceived) - order.total;
         setCheckingOut(false);
         setPayOpen(false);
         setCart([]);
-        setToast({
-          message: `Order ${order.orderNumber} lunas${change > 0 ? `, kembalian ${rupiah(change)}` : ''}. Stok sudah diperbarui.`,
-        });
+        setPaidOrder(order);
         load();
       } else {
         // non-tunai: lanjut ke halaman pembayaran kita sendiri
@@ -123,8 +125,8 @@ export default function CashierPage() {
                   onClick={() => setCategory(c)}
                   className={`shrink-0 rounded-full px-4 py-1.5 text-sm transition ${
                     category === c
-                      ? 'bg-brand-700 text-white shadow-sm'
-                      : 'border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300'
+                      ? 'bg-stone-950 text-white shadow-sm'
+                      : 'border border-stone-200 bg-white text-stone-600 hover:border-stone-300'
                   }`}
                 >
                   {c}
@@ -150,21 +152,21 @@ export default function CashierPage() {
                       className={`group relative flex flex-col rounded-2xl border bg-white p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${
                         inCart
                           ? 'border-brand-500 ring-1 ring-brand-500'
-                          : 'border-zinc-200/80 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md disabled:hover:translate-y-0 disabled:hover:shadow-none'
+                          : 'border-stone-200/80 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-md disabled:hover:translate-y-0 disabled:hover:shadow-none'
                       }`}
                     >
                       {inCart > 0 && (
-                        <span className="absolute right-3 top-3 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand-700 px-1.5 text-xs font-semibold text-white">
+                        <span className="absolute right-3 top-3 flex h-6 min-w-6 items-center justify-center rounded-full bg-stone-950 px-1.5 text-xs font-semibold text-white">
                           {inCart}
                         </span>
                       )}
                       <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${style.className}`}>
                         <style.icon size={19} />
                       </span>
-                      <span className="mt-3 text-[11px] uppercase tracking-wider text-zinc-400">{menu.category}</span>
+                      <span className="mt-3 text-[11px] uppercase tracking-wider text-stone-400">{menu.category}</span>
                       <span className="mt-0.5 font-medium leading-snug">{menu.name}</span>
                       <span className="mt-3 text-sm font-semibold">{rupiah(menu.price)}</span>
-                      <span className={`mt-0.5 text-xs ${portions < 10 ? 'text-rose-600' : 'text-zinc-400'}`}>
+                      <span className={`mt-0.5 text-xs ${portions < 10 ? 'text-rose-600' : 'text-stone-400'}`}>
                         {portions === 0 ? 'Bahan habis' : `Tersedia ±${portions} porsi`}
                       </span>
                     </button>
@@ -175,10 +177,10 @@ export default function CashierPage() {
           </div>
 
           <Card className="flex h-fit flex-col lg:sticky lg:top-10">
-            <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-stone-100 px-5 py-4">
               <h2 className="text-sm font-semibold">Pesanan</h2>
               {cart.length > 0 && (
-                <button onClick={() => setCart([])} className="flex items-center gap-1 text-xs text-zinc-500 hover:text-rose-600">
+                <button onClick={() => setCart([])} className="flex items-center gap-1 text-xs text-stone-500 hover:text-rose-600">
                   <Trash2 size={13} /> Kosongkan
                 </button>
               )}
@@ -187,22 +189,22 @@ export default function CashierPage() {
             {cart.length === 0 ? (
               <EmptyState icon={ShoppingBag} title="Keranjang kosong" description="Klik menu untuk menambahkan." />
             ) : (
-              <ul className="divide-y divide-zinc-100">
+              <ul className="divide-y divide-stone-100">
                 {cart.map(({ menu, quantity }) => (
                   <li key={menu._id} className="flex items-center gap-3 px-5 py-3">
                     <div className="flex-1">
                       <p className="text-sm font-medium">{menu.name}</p>
-                      <p className="text-xs text-zinc-500">{rupiah(menu.price)}</p>
+                      <p className="text-xs text-stone-500">{rupiah(menu.price)}</p>
                     </div>
-                    <div className="flex items-center gap-1 rounded-lg border border-zinc-200">
-                      <button onClick={() => changeQty(menu._id, -1)} className="p-1.5 text-zinc-500 hover:text-zinc-900">
+                    <div className="flex items-center gap-1 rounded-lg border border-stone-200">
+                      <button onClick={() => changeQty(menu._id, -1)} className="p-1.5 text-stone-500 hover:text-stone-900">
                         <Minus size={13} />
                       </button>
                       <span className="w-5 text-center text-sm tabular-nums">{quantity}</span>
                       <button
                         onClick={() => changeQty(menu._id, 1)}
                         disabled={quantity >= availablePortions(menu)}
-                        className="p-1.5 text-zinc-500 hover:text-zinc-900 disabled:opacity-30"
+                        className="p-1.5 text-stone-500 hover:text-stone-900 disabled:opacity-30"
                       >
                         <Plus size={13} />
                       </button>
@@ -213,8 +215,8 @@ export default function CashierPage() {
               </ul>
             )}
 
-            <div className="space-y-3 border-t border-zinc-100 p-5">
-              <div className="flex justify-between text-sm text-zinc-500">
+            <div className="space-y-3 border-t border-stone-100 p-5">
+              <div className="flex justify-between text-sm text-stone-500">
                 <span>Jumlah item</span>
                 <span>{totalItems}</span>
               </div>
@@ -231,12 +233,12 @@ export default function CashierPage() {
       )}
 
       <Modal open={payOpen} title="Pembayaran" onClose={() => setPayOpen(false)} width="max-w-md">
-        <div className="mb-5 rounded-xl bg-gradient-to-br from-brand-700 to-brand-900 px-5 py-4 text-white">
+        <div className="relative mb-5 overflow-hidden rounded-xl bg-gradient-to-br from-brand-700 via-brand-900 to-black px-5 py-4 text-white">
           <p className="text-xs text-brand-100">Total tagihan</p>
-          <p className="text-2xl font-semibold tracking-tight">{rupiah(total)}</p>
+          <p className="font-serif text-4xl tracking-tight">{rupiah(total)}</p>
         </div>
 
-        <p className="mb-2 text-sm font-medium text-zinc-700">Metode pembayaran</p>
+        <p className="mb-2 text-sm font-medium text-stone-700">Metode pembayaran</p>
         <div className="grid grid-cols-2 gap-3">
           {[
             { key: 'cash', label: 'Tunai', desc: 'Bayar di kasir', icon: Banknote },
@@ -246,19 +248,19 @@ export default function CashierPage() {
               key={key}
               onClick={() => setMethod(key)}
               className={`rounded-xl border p-4 text-left transition ${
-                method === key ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500' : 'border-zinc-200 hover:border-zinc-300'
+                method === key ? 'border-brand-500 bg-brand-50/40 ring-1 ring-brand-500' : 'border-stone-200 hover:border-stone-300'
               }`}
             >
-              <Icon size={20} className={method === key ? 'text-brand-700' : 'text-zinc-400'} />
+              <Icon size={20} className={method === key ? 'text-brand-700' : 'text-stone-400'} />
               <p className="mt-3 text-sm font-medium">{label}</p>
-              <p className="text-xs text-zinc-500">{desc}</p>
+              <p className="text-xs text-stone-500">{desc}</p>
             </button>
           ))}
         </div>
 
         {method === 'cash' && (
           <div className="mt-5">
-            <label className="mb-1.5 block text-sm font-medium text-zinc-700">Uang diterima</label>
+            <label className="mb-1.5 block text-sm font-medium text-stone-700">Uang diterima</label>
             <input
               type="number"
               min="0"
@@ -272,7 +274,7 @@ export default function CashierPage() {
                 <button
                   key={i}
                   onClick={() => setCashReceived(String(v))}
-                  className="rounded-md border border-zinc-200 px-2.5 py-1 text-xs text-zinc-600 hover:bg-zinc-50"
+                  className="rounded-md border border-stone-200 px-2.5 py-1 text-xs text-stone-600 hover:bg-stone-50"
                 >
                   {i === 0 ? 'Uang pas' : number(v)}
                 </button>
@@ -280,7 +282,7 @@ export default function CashierPage() {
             </div>
             {Number(cashReceived) >= total && (
               <p className="mt-3 flex justify-between text-sm">
-                <span className="text-zinc-500">Kembalian</span>
+                <span className="text-stone-500">Kembalian</span>
                 <span className="font-semibold">{rupiah(Number(cashReceived) - total)}</span>
               </p>
             )}
@@ -288,7 +290,7 @@ export default function CashierPage() {
         )}
 
         {method === 'ipaymu' && (
-          <p className="mt-5 rounded-lg border border-zinc-200 px-4 py-3 text-sm text-zinc-600">
+          <p className="mt-5 rounded-lg border border-stone-200 px-4 py-3 text-sm text-stone-600">
             Pelanggan memilih QRIS, Virtual Account, atau gerai di halaman pembayaran. Diproses oleh iPaymu, stok baru
             dikurangi setelah pembayaran berhasil.
           </p>
@@ -303,6 +305,24 @@ export default function CashierPage() {
         >
           {method === 'cash' ? 'Konfirmasi Pembayaran' : 'Lanjut ke Pembayaran'}
         </Button>
+      </Modal>
+
+      <Modal open={!!paidOrder} title="Pembayaran Berhasil" onClose={() => setPaidOrder(null)} width="max-w-md">
+        {paidOrder && (
+          <>
+            <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+              <div className="mx-auto max-w-[300px] overflow-hidden rounded-lg shadow-sm">
+                <Receipt order={paidOrder} />
+              </div>
+            </div>
+            <div className="mt-5 flex gap-2">
+              <PrintReceiptButton order={paidOrder} className="flex-1" />
+              <Button className="flex-1" onClick={() => setPaidOrder(null)}>
+                Transaksi Baru
+              </Button>
+            </div>
+          </>
+        )}
       </Modal>
 
       <Toast toast={toast} onClose={() => setToast(null)} />

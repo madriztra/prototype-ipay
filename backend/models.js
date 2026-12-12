@@ -77,12 +77,43 @@ const orderSchema = new Schema(
       state: String, // waiting | failed (expired/gagal, bisa pilih metode lain)
     },
     paidAt: Date,
+    cashier: { id: { type: Schema.Types.ObjectId, ref: 'User' }, name: String },
+    cashReceived: Number, // khusus tunai
+    change: Number,
+  },
+  { timestamps: true }
+);
+
+// setiap perubahan stok dicatat (audit trail)
+const stockMovementSchema = new Schema(
+  {
+    ingredient: { type: Schema.Types.ObjectId, ref: 'Ingredient', required: true },
+    type: { type: String, enum: ['order', 'restock', 'adjustment'], required: true },
+    quantity: { type: Number, required: true }, // negatif = keluar, positif = masuk
+    stockAfter: Number,
+    note: String,
+    order: { type: Schema.Types.ObjectId, ref: 'Order' },
+    orderNumber: String,
+    user: String, // nama user yang melakukan
+  },
+  { timestamps: true }
+);
+stockMovementSchema.index({ createdAt: -1 });
+
+const userSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    password: { type: String, required: true, select: false }, // hash bcrypt, tidak ikut ter-query
+    role: { type: String, enum: ['admin', 'kasir'], default: 'kasir' },
   },
   { timestamps: true }
 );
 
 module.exports = {
+  User: model('User', userSchema),
   Ingredient: model('Ingredient', ingredientSchema),
   Menu: model('Menu', menuSchema),
   Order: model('Order', orderSchema),
+  StockMovement: model('StockMovement', stockMovementSchema),
 };

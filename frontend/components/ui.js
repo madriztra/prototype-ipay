@@ -7,8 +7,8 @@ export function PageHeader({ title, description, children }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between lg:mb-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{title}</h1>
-        {description && <p className="mt-1 text-sm text-zinc-500">{description}</p>}
+        <h1 className="font-serif text-4xl tracking-tight sm:text-[44px] sm:leading-none">{title}</h1>
+        {description && <p className="mt-2 text-sm text-stone-500">{description}</p>}
       </div>
       {children && <div className="flex items-center gap-2">{children}</div>}
     </div>
@@ -18,10 +18,10 @@ export function PageHeader({ title, description, children }) {
 export function Card({ title, action, className = '', children }) {
   return (
     <section
-      className={`rounded-2xl border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] ${className}`}
+      className={`rounded-2xl border border-stone-200 bg-white shadow-[0_1px_3px_rgba(41,26,15,0.05)] ${className}`}
     >
       {title && (
-        <div className="flex items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-stone-100 px-5 py-4">
           <h2 className="text-sm font-semibold">{title}</h2>
           {action}
         </div>
@@ -32,11 +32,11 @@ export function Card({ title, action, className = '', children }) {
 }
 
 const buttonStyles = {
-  primary: 'bg-brand-700 text-white shadow-sm hover:bg-brand-600',
+  primary: 'bg-stone-950 text-white shadow-sm hover:bg-stone-800',
   brand: 'bg-brand-700 text-white shadow-sm hover:bg-brand-600',
-  secondary: 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50',
+  secondary: 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-50',
   danger: 'bg-rose-600 text-white hover:bg-rose-700',
-  ghost: 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900',
+  ghost: 'text-stone-500 hover:bg-stone-100 hover:text-stone-900',
 };
 
 export function Button({ variant = 'primary', loading, className = '', children, ...props }) {
@@ -57,7 +57,7 @@ const badgeStyles = {
   brand: 'bg-brand-50 text-brand-700 ring-brand-600/20',
   red: 'bg-rose-50 text-rose-700 ring-rose-600/20',
   amber: 'bg-amber-50 text-amber-700 ring-amber-600/20',
-  gray: 'bg-zinc-100 text-zinc-600 ring-zinc-500/20',
+  gray: 'bg-stone-100 text-stone-600 ring-stone-500/20',
 };
 
 export function Badge({ color = 'gray', children }) {
@@ -73,15 +73,15 @@ export function Badge({ color = 'gray', children }) {
 export function Field({ label, hint, children }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-zinc-700">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-stone-700">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-zinc-500">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}
     </label>
   );
 }
 
 export const inputClass =
-  'w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none transition placeholder:text-zinc-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100';
+  'w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm outline-none transition placeholder:text-stone-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100';
 
 export function Modal({ open, title, onClose, children, width = 'max-w-lg' }) {
   useEffect(() => {
@@ -95,11 +95,11 @@ export function Modal({ open, title, onClose, children, width = 'max-w-lg' }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-zinc-950/40 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="absolute inset-0 bg-stone-950/40 backdrop-blur-[2px]" onClick={onClose} />
       <div className={`animate-fade-up relative w-full ${width} rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl`}>
-        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-stone-100 px-6 py-4">
           <h3 className="font-semibold">{title}</h3>
-          <button onClick={onClose} className="rounded-md p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700">
+          <button onClick={onClose} className="rounded-md p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700">
             <X size={18} />
           </button>
         </div>
@@ -112,7 +112,7 @@ export function Modal({ open, title, onClose, children, width = 'max-w-lg' }) {
 export function ConfirmDialog({ open, title, message, onCancel, onConfirm, loading }) {
   return (
     <Modal open={open} title={title} onClose={onCancel} width="max-w-sm">
-      <p className="text-sm text-zinc-600">{message}</p>
+      <p className="text-sm text-stone-600">{message}</p>
       <div className="mt-6 flex justify-end gap-2">
         <Button variant="secondary" onClick={onCancel}>
           Batal
@@ -137,14 +137,14 @@ export function Toast({ toast, onClose }) {
   const success = toast.type !== 'error';
 
   return (
-    <div className="animate-fade-up fixed inset-x-4 bottom-4 z-[60] flex items-start gap-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-w-sm">
+    <div className="animate-fade-up fixed inset-x-4 bottom-4 z-[60] flex items-start gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:max-w-sm">
       {success ? (
         <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-600" />
       ) : (
         <AlertCircle size={18} className="mt-0.5 shrink-0 text-rose-600" />
       )}
-      <p className="flex-1 text-sm text-zinc-700">{toast.message}</p>
-      <button onClick={onClose} className="text-zinc-400 hover:text-zinc-700">
+      <p className="flex-1 text-sm text-stone-700">{toast.message}</p>
+      <button onClick={onClose} className="text-stone-400 hover:text-stone-700">
         <X size={16} />
       </button>
     </div>
@@ -153,7 +153,7 @@ export function Toast({ toast, onClose }) {
 
 export function Loading() {
   return (
-    <div className="flex items-center justify-center py-20 text-zinc-400">
+    <div className="flex items-center justify-center py-20 text-stone-400">
       <Loader2 size={22} className="animate-spin" />
     </div>
   );
@@ -163,12 +163,12 @@ export function EmptyState({ icon: Icon, title, description }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
       {Icon && (
-        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-zinc-100 text-zinc-400">
+        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 text-stone-400">
           <Icon size={20} />
         </div>
       )}
-      <p className="text-sm font-medium text-zinc-700">{title}</p>
-      {description && <p className="mt-1 text-sm text-zinc-500">{description}</p>}
+      <p className="text-sm font-medium text-stone-700">{title}</p>
+      {description && <p className="mt-2 text-sm text-stone-500">{description}</p>}
     </div>
   );
 }

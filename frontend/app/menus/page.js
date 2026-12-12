@@ -161,7 +161,7 @@ export default function MenusPage() {
           <div className="scrollbar-thin overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
             <thead>
-              <tr className="border-b border-zinc-100 bg-zinc-50/70 text-left text-[11px] uppercase tracking-wider text-zinc-500">
+              <tr className="border-b border-stone-100 bg-stone-50/70 text-left text-[11px] uppercase tracking-wider text-stone-500">
                 <th className="px-5 py-3 font-medium">Menu</th>
                 <th className="px-5 py-3 font-medium">Harga</th>
                 <th className="px-5 py-3 font-medium">Resep / Porsi</th>
@@ -170,20 +170,20 @@ export default function MenusPage() {
                 <th className="px-5 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-stone-100">
               {menus.map((menu) => {
                 const portions = availablePortions(menu);
                 return (
-                  <tr key={menu._id} className="align-top hover:bg-zinc-50/60">
+                  <tr key={menu._id} className="align-top hover:bg-stone-50/60">
                     <td className="px-5 py-4">
                       <p className="font-medium">{menu.name}</p>
-                      <p className="text-xs text-zinc-500">{menu.category}</p>
+                      <p className="text-xs text-stone-500">{menu.category}</p>
                     </td>
                     <td className="px-5 py-4 tabular-nums">{rupiah(menu.price)}</td>
                     <td className="px-5 py-4">
                       <div className="flex max-w-sm flex-wrap gap-1.5">
                         {menu.recipe.map((r, i) => (
-                          <span key={i} className="rounded-md bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600">
+                          <span key={i} className="rounded-md bg-stone-100 px-2 py-0.5 text-xs text-stone-600">
                             {r.ingredient?.name ?? 'Bahan terhapus'} · {r.quantity} {r.ingredient?.unit}
                           </span>
                         ))}
@@ -198,7 +198,7 @@ export default function MenusPage() {
                       <button
                         onClick={() => toggleActive(menu)}
                         className={`relative h-5 w-9 rounded-full transition ${
-                          menu.isActive ? 'bg-brand-600' : 'bg-zinc-200'
+                          menu.isActive ? 'bg-brand-600' : 'bg-stone-200'
                         }`}
                         title={menu.isActive ? 'Nonaktifkan' : 'Aktifkan'}
                       >
@@ -270,17 +270,17 @@ export default function MenusPage() {
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-sm font-medium text-zinc-700">Resep untuk 1 porsi</span>
+              <span className="text-sm font-medium text-stone-700">Resep untuk 1 porsi</span>
               <button
                 type="button"
                 onClick={() => setForm({ ...form, recipe: [...form.recipe, { ingredient: '', quantity: '' }] })}
-                className="flex items-center gap-1 text-xs font-medium text-zinc-600 hover:text-zinc-900"
+                className="flex items-center gap-1 text-xs font-medium text-stone-600 hover:text-stone-900"
               >
                 <Plus size={14} /> Tambah bahan
               </button>
             </div>
 
-            <div className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50/60 p-3">
+            <div className="space-y-2 rounded-lg border border-stone-200 bg-stone-50/60 p-3">
               {form.recipe.map((r, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <select
@@ -307,7 +307,7 @@ export default function MenusPage() {
                       value={r.quantity}
                       onChange={(e) => updateRecipe(i, 'quantity', e.target.value)}
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">
                       {unitOf(r.ingredient)}
                     </span>
                   </div>
@@ -315,7 +315,7 @@ export default function MenusPage() {
                     type="button"
                     disabled={form.recipe.length === 1}
                     onClick={() => setForm({ ...form, recipe: form.recipe.filter((_, idx) => idx !== i) })}
-                    className="rounded-md p-2 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-30"
+                    className="rounded-md p-2 text-stone-400 hover:bg-stone-100 hover:text-stone-700 disabled:opacity-30"
                   >
                     <X size={16} />
                   </button>

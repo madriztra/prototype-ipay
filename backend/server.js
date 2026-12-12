@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const routes = require('./routes');
+const { authRouter, requireAuth } = require('./auth');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -12,6 +13,10 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true })); // callback iPaymu dikirim sebagai form-urlencoded
 
 app.get('/', (req, res) => res.json({ status: 'ok' }));
+app.use('/api/auth', authRouter);
+
+// semua endpoint lain wajib login, kecuali callback dari server iPaymu
+app.use('/api', (req, res, next) => (req.path === '/payments/ipaymu/notify' ? next() : requireAuth(req, res, next)));
 app.use('/api', routes);
 
 app.use((req, res) => res.status(404).json({ message: 'Endpoint tidak ditemukan' }));

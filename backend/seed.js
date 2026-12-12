@@ -1,7 +1,8 @@
 // Isi database dengan data contoh: npm run seed
 require('dotenv').config();
 const mongoose = require('mongoose');
-const { Ingredient, Menu, Order } = require('./models');
+const bcrypt = require('bcryptjs');
+const { User, Ingredient, Menu, Order, StockMovement } = require('./models');
 
 const ingredientsData = [
   { name: 'Biji Kopi Arabica', unit: 'gram', stock: 2000, minStock: 500 },
@@ -29,7 +30,7 @@ const menusData = [
   ['Cheese Toast', 'Food', 26000, [['Roti Tawar', 2], ['Keju Cheddar', 40]]],
 ];
 
-function randomOrders(menus) {
+function randomOrders(menus, cashiers) {
   const orders = [];
   const now = new Date();
 
@@ -54,6 +55,7 @@ function randomOrders(menus) {
         items,
         total: items.reduce((s, i) => s + i.subtotal, 0),
         paymentMethod: Math.random() < 0.6 ? 'cash' : 'ipaymu',
+        cashier: cashiers[Math.floor(Math.random() * cashiers.length)],
         status: 'paid',
         paidAt: date,
         createdAt: date,
@@ -67,7 +69,18 @@ function randomOrders(menus) {
 async function seed() {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log('Menghapus data lama...');
-  await Promise.all([Ingredient.deleteMany(), Menu.deleteMany(), Order.deleteMany()]);
+  await Promise.all([
+    User.deleteMany(),
+    Ingredient.deleteMany(),
+    Menu.deleteMany(),
+    Order.deleteMany(),
+    StockMovement.deleteMany(),
+  ]);
+
+  const users = await User.insertMany([
+    { name: 'Admin', email: 'admin@prototype.id', password: await bcrypt.hash('admin123', 10), role: 'admin' },
+    { name: 'Rina', email: 'kasir@prototype.id', password: await bcrypt.hash('kasir123', 10), role: 'kasir' },
+  ]);
 
   const ingredients = await Ingredient.insertMany(ingredientsData);
   const idByName = Object.fromEntries(ingredients.map((i) => [i.name, i._id]));
@@ -81,9 +94,27 @@ async function seed() {
     }))
   );
 
-  const orders = await Order.insertMany(randomOrders(menus), { timestamps: false });
+  const cashiers = users.map((u) => ({ id: u._id, name: u.name }));
+  const orders = await Order.insertMany(randomOrders(menus, cashiers), { timestamps: false });
 
-  console.log(`Selesai: ${ingredients.length} bahan, ${menus.length} menu, ${orders.length} order`);
+  // riwayat stok awal
+  const twoDaysAgo = new Date(Date.now() - 2 * 86400000);
+  await StockMovement.insertMany(
+    ingredients.map((i) => ({
+      ingredient: i._id,
+      type: 'restock',
+      quantity: i.stock,
+      stockAfter: i.stock,
+      note: 'Stok awal',
+      user: 'Admin',
+      createdAt: twoDaysAgo,
+      updatedAt: twoDaysAgo,
+    })),
+    { timestamps: false }
+  );
+
+  console.log(`Selesai: ${users.length} user, ${ingredients.length} bahan, ${menus.length} menu, ${orders.length} order`);
+  console.log('Login: admin@prototype.id / admin123  |  kasir@prototype.id / kasir123');
   await mongoose.disconnect();
 }
 
