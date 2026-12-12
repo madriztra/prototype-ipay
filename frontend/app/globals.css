@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* warna aksen: hijau tua */
+  --color-brand-50: #eff7f3;
+  --color-brand-100: #d7ece1;
+  --color-brand-200: #b0d8c4;
+  --color-brand-500: #2f8361;
+  --color-brand-600: #236b4e;
+  --color-brand-700: #1c5640;
+  --color-brand-900: #0f2e22;
+}
+
+body {
+  @apply bg-[#f7f7f5] text-zinc-900 antialiased;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.2s ease-out;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-zinc-200;
+}
